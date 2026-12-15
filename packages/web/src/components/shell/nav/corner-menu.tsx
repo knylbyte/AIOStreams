@@ -8,7 +8,7 @@ import { ENTER_CURRENT, NavEntry, select } from './common';
 import { YouIcon } from './account';
 
 /** The shut corner menu's size: an entry, the padding round it and the border. */
-const CORNER_SHUT = 62;
+export const CORNER_SHUT = 62;
 
 /**
  * The navigation shrunk to the current page's button in the top corner, which
@@ -93,8 +93,8 @@ export function CornerMenu({
       className={cn(
         'z-40 transition-transform duration-200 ease-out',
         tv
-          ? 'absolute start-6 top-6 [[data-in-rows]_&]:-translate-y-[180%]'
-          : 'fixed start-[calc(1rem+env(safe-area-inset-left))] top-[calc(1rem+env(safe-area-inset-top))] hidden lg:block'
+          ? 'absolute start-6 top-[calc(1.5rem+var(--safe-top))] [[data-in-rows]_&]:-translate-y-[180%]'
+          : 'fixed start-[calc(1rem+env(safe-area-inset-left))] top-[calc(1rem+var(--safe-top))] hidden lg:block'
       )}
     >
       <div

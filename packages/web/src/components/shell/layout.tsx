@@ -82,7 +82,7 @@ import { SidebarAccount } from './nav/account';
 import { MobileNav } from './nav/mobile-nav';
 import { TouchRail } from './nav/touch-rail';
 import { TvRail } from './nav/tv-rail';
-import { CornerMenu } from './nav/corner-menu';
+import { CORNER_SHUT, CornerMenu } from './nav/corner-menu';
 import { TOP_BAR_HEIGHT, TopTabs } from './nav/top-tabs';
 
 /**
@@ -184,6 +184,11 @@ export function WebLayout() {
       : desktopNavigation;
   const top = nav === 'tv-top' || nav === 'top';
   const shape = nav === 'rail' || nav === 'tv-rail' ? railShape : undefined;
+  const topHeight = top
+    ? TOP_BAR_HEIGHT[topBar]
+    : shape === 'corner'
+      ? `calc(${nav === 'rail' ? '1rem' : '1.5rem'} + ${CORNER_SHUT}px)`
+      : undefined;
   const side = nav === 'sidebar' || shape === 'docked';
   const named =
     nav === 'tv-rail' ? railNames === 'always' : railNames !== 'never';
@@ -309,7 +314,10 @@ export function WebLayout() {
             sidebarSize={nav === 'tv-rail' && named ? 'sm' : 'slim'}
           >
             {side && (
-              <AppLayoutSidebar data-ui="sidebar">
+              <AppLayoutSidebar
+                data-ui="sidebar"
+                className="pt-[var(--safe-top)]"
+              >
                 {nav === 'rail' ? (
                   <TouchRail
                     items={items}
@@ -356,11 +364,9 @@ export function WebLayout() {
             <AppLayout>
               <AppLayoutContent
                 style={
-                  top
+                  topHeight
                     ? ({
-                        // Narrow windows have the bottom bar instead, but a TV's web view may be narrower still.
-                        [nav === 'top' ? '--top-bar-wide' : '--top-bar']:
-                          TOP_BAR_HEIGHT[topBar],
+                        '--top-bar-wide': `calc(${topHeight} + var(--safe-top))`,
                       } as React.CSSProperties)
                     : shape === 'floating'
                       ? ({
@@ -374,11 +380,11 @@ export function WebLayout() {
                 className={cn(
                   // A page swiped past the edge mustn't widen the document.
                   touch && !currentHost().tv && 'overflow-x-clip',
-                  shape === 'corner' &&
-                    (nav === 'rail'
-                      ? 'lg:[--top-bar:calc(1rem+3.875rem)]'
-                      : '[--top-bar:calc(1.5rem+3.875rem)]'),
-                  nav === 'top' && 'lg:[--top-bar:var(--top-bar-wide)]'
+                  // Narrow windows have the bottom bar instead, except on TVs.
+                  topHeight &&
+                    (currentHost().tv
+                      ? '[--top-bar:var(--top-bar-wide)] [--page-safe-top:0px]'
+                      : 'lg:[--top-bar:var(--top-bar-wide)] lg:[--page-safe-top:0px]')
                 )}
               >
                 {shape === 'corner' && (

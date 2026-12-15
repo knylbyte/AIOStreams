@@ -18,12 +18,12 @@ import { AVATAR_BUTTON, YouIcon } from './account';
 import { TopAccountMenu } from './top-account-menu';
 
 /**
- * How much of the page the top bar covers: pages start below it and their
- * heroes reach up under it.
+ * The row including its padding and both glass borders, before the safe area.
+ * Pages start below the bar and their heroes reach up under it.
  */
 export const TOP_BAR_HEIGHT: Record<TopBar, string> = {
   pill: 'calc(5.75rem + 2px)',
-  bar: 'calc(5rem + 1px)',
+  bar: 'calc(5rem + 2px)',
   fade: '5.5rem',
 };
 
@@ -280,7 +280,7 @@ export function TopTabs({
       data-nav-back="up"
       onFocus={show}
       className={cn(
-        'inset-x-0 top-0 z-40 transition-transform duration-200 ease-out will-change-transform',
+        'inset-x-0 top-0 z-40 pt-[var(--safe-top)] transition-transform duration-200 ease-out will-change-transform',
         tv ? 'absolute' : 'fixed hidden lg:block',
         // Past its scrim too. A slide rather than a fade, as fading would stop
         // its glass blurring the page.

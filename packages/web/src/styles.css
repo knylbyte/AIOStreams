@@ -3,8 +3,11 @@
 @import 'tailwindcss/utilities';
 @import '@aiostreams/ui/theme.css';
 
-/* The room the floating nav bar takes, which pages keep free. */
 :root {
+  --safe-top: env(safe-area-inset-top, 0px);
+  /* Pages keep the inset themselves unless the top navigation already covers it. */
+  --page-safe-top: var(--safe-top);
+  /* The room the floating bottom bar takes, which pages keep free. */
   --nav-bar: calc(5rem + env(safe-area-inset-bottom));
   /* Home's hero on large screens. */
   --hero-height: max(36rem, 53vh);

@@ -280,8 +280,7 @@ function MonthGrid({
   );
 }
 
-const START =
-  'scroll-mt-[calc(var(--top-bar,0px)+env(safe-area-inset-top)+1rem)]';
+const START = 'scroll-mt-[calc(var(--top-bar,var(--safe-top))+1rem)]';
 
 function Agenda({
   days,

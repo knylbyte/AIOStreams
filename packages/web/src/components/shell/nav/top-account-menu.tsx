@@ -34,8 +34,13 @@ interface Box {
  * wider than the document: over the `pill` style's end pill, else under the
  * bar, from nothing.
  */
-function startBox(group: HTMLElement, frame: HTMLElement, style: TopBar): Box {
+function startBox(
+  group: HTMLElement,
+  frame: HTMLElement,
+  style: TopBar
+): Box | null {
   const g = group.getBoundingClientRect();
+  if (!g.width || !g.height) return null;
   const f = frame.getBoundingClientRect();
   const end = pageRtl() ? g.left - f.left : f.right - g.right;
   if (style === 'pill')
@@ -110,18 +115,52 @@ export function TopAccountMenu({
     return () => clearTimeout(timer);
   }, [open]);
 
+  const dismiss = useLatest(onClose);
   React.useLayoutEffect(() => {
+    const dialogEl = dialog.current;
+    if (!shown || !open || !dialogEl) return;
     const group = anchor.current?.closest<HTMLElement>(
       '[data-ui=top-tabs-end]'
     );
-    if (!shown || !open || !group || !dialog.current) return;
-    setStart(startBox(group, dialog.current, style));
+    // The anchor can move without resizing. Follow it only while the menu is open.
+    let last: Box | undefined;
+    let frame = 0;
+    const follow = () => {
+      const next = group && startBox(group, dialogEl, style);
+      if (!next) {
+        // The narrow layout replaced the tabs. There is no pill to shrink back into.
+        setShown(false);
+        setStart(null);
+        dismiss.current();
+        const account = document.querySelector<HTMLElement>(
+          '[data-ui=mobile-nav] [data-name=account]'
+        );
+        if (account && usingKeys()) focusOn(account);
+        else account?.focus({ preventScroll: true });
+        return;
+      }
+      if (
+        !last ||
+        next.top !== last.top ||
+        next.end !== last.end ||
+        next.width !== last.width ||
+        next.height !== last.height
+      ) {
+        last = next;
+        setStart(next);
+      }
+      frame = requestAnimationFrame(follow);
+    };
+    follow();
     // A frame where it starts first, so the menu grows from there.
-    let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => setGrown(true));
+    let grow = requestAnimationFrame(() => {
+      grow = requestAnimationFrame(() => setGrown(true));
     });
-    return () => cancelAnimationFrame(frame);
-  }, [shown, open, anchor, style]);
+    return () => {
+      cancelAnimationFrame(frame);
+      cancelAnimationFrame(grow);
+    };
+  }, [shown, open, anchor, style, dismiss]);
 
   // The page beneath stays put, or the bar the menu grew from would scroll away.
   React.useEffect(() => {
@@ -168,7 +207,9 @@ export function TopAccountMenu({
 
   const close = () => {
     onClose();
-    const button = anchor.current?.querySelector('button');
+    const button = anchor.current?.querySelector<HTMLButtonElement>(
+      'button[data-name=account]'
+    );
     if (button && usingKeys()) focusOn(button);
   };
   const choose =

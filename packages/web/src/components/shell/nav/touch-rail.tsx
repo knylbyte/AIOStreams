@@ -53,7 +53,7 @@ export function TouchRail({
       <nav
         data-ui="touch-rail"
         data-shape="floating"
-        className="pointer-events-none fixed inset-y-0 start-0 z-50 hidden items-center py-4 ps-[calc(1rem+env(safe-area-inset-left))] lg:flex"
+        className="pointer-events-none fixed inset-y-0 start-0 z-50 hidden items-center pb-4 ps-[calc(1rem+env(safe-area-inset-left))] pt-[calc(1rem+var(--safe-top))] lg:flex"
       >
         <GlassSurface
           className={cn(

@@ -3,7 +3,7 @@ import { cn } from '@aiostreams/ui/core/styling';
 
 /** Every page's top, which keeps titles in one place between pages. */
 export const PAGE_TOP =
-  'pt-[calc(1.5rem+env(safe-area-inset-top))] lg:pt-[calc(2.5rem+env(safe-area-inset-top))]';
+  'pt-[calc(1.5rem+var(--page-safe-top))] lg:pt-[calc(2.5rem+var(--page-safe-top))]';
 
 /** The padded column a page renders into; what follows its title sits as close on every page. */
 export function PageBody({ children }: { children: React.ReactNode }) {
